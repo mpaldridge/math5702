@@ -1,5 +1,5 @@
 # Empirical distribution
-
+<!--
 
 ## Introduction
 
@@ -115,5 +115,7 @@ Fstar(172)
 :::
 
 One more thing on the empirical distribution $X^*$. If we pick an index $J$ uniformly from $\{1, 2, \dots, m\}$, then $x_J = X^*$. That is, we can think of $X^*$ as picking one of the datapoints uniformly at random. (This way of looking at $X^*$ is used a lot in the book of Voss.)
+
+-->
 
 

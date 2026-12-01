@@ -1,5 +1,7 @@
 # Bootstrap III
 
+<!--
+
 ## Bootstrap summary
 
 A reminder where we have got to with the bootstrap.
@@ -65,3 +67,5 @@ Tupper <- quantile(bootests, 0.975)
 :::
 
 Researchers have looked into lots of other ways to build bootstrap confidence intervals, but we won't go into those here.
+
+-->
