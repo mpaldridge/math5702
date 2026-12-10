@@ -26,6 +26,41 @@ ul.task-list li input[type="checkbox"] {
   margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
   vertical-align: middle;
 }
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
 </style>
 
 
@@ -76,6 +111,35 @@ ul.task-list li input[type="checkbox"] {
   }
 }</script>
 
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
 
 <link rel="stylesheet" href="../mystyle.css">
 </head>
@@ -376,8 +440,15 @@ ul.task-list li input[type="checkbox"] {
 </nav>
 <div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
 <!-- margin-sidebar -->
-    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar zindex-bottom">
-        
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Table of contents</h2>
+   
+  <ul>
+  <li><a href="#bootstrap-summary" id="toc-bootstrap-summary" class="nav-link active" data-scroll-target="#bootstrap-summary"><span class="header-section-number">27.1</span> Bootstrap summary</a></li>
+  <li><a href="#bootstrap-confidence-intervals" id="toc-bootstrap-confidence-intervals" class="nav-link" data-scroll-target="#bootstrap-confidence-intervals"><span class="header-section-number">27.2</span> Bootstrap confidence intervals</a></li>
+  </ul>
+</nav>
     </div>
 <!-- main -->
 <main class="content" id="quarto-document-content">
@@ -410,92 +481,52 @@ ul.task-list li input[type="checkbox"] {
 </header>
 
 
-<!--
-
-## Bootstrap summary
-
-A reminder where we have got to with the bootstrap.
-
-The idea of bootstrapping is that the variability of plug-in estimator $\theta^*$ around the true value $\theta$ can be approximated by the variability of the bootstrap statistics $T^*_k$ around the plug-estimator $\theta^*$.
-
-We saw that we can estimate the **bias** by $$ \widehat{\operatorname{bias}}(\theta^*) = \overline{T^*} - \theta^* = \frac{1}{B} \sum_{k=1}^B T^*_k - \theta^* .$$ If the bias appears to be significant, it can be appropriate to "de-bias" the plug-in estimator by subtracting the bias, to get $$ \theta^* - \widehat{\operatorname{bias}}(\theta^*) = \theta^* - \big(\overline{T^*} - \theta^*\big) = 2\theta^* -\overline{T^*} . $$
-
-We saw that we can estimate the **mean-square error** of $\theta^*$ from $\theta$ by the mean-square difference of $T^*$ from the $T^*_k$s:
-$$ \overline{(T^* - \theta^*)^2} = \frac{1}{B} \sum_{k=1}^B \big(T^*_k - \theta^*\big)^2 . $$
-
-## Bootstrap confidence intervals
-
-The one thing left is to look at confidence intervals. We seek a lower limit $L$ and an upper limit $U$ such that $$ \mathbb P(L \leq \theta \leq U) \approx 1 - \alpha . $$
-
-We know that we can get a $(1-\alpha)$-prediction interval for the bootstrap statistics $T^*$ by taking $T^*_\mathrm{L}$, the lower $\alpha/2$-quantile, and $T^*_\mathrm{U}$, the upper $\alpha/2$-quantile, so
-$$ \mathbb P(T^*_\mathrm{L} \leq T^* \leq T^*_\mathrm{U}) \approx 1- \alpha . \qquad\qquad (*)$$
-
-How can we use this to find $L$ and $U$. Well, it seems likely that $L$ will be below the plug-in estimator $\theta^*$ and $U$ will be above $\theta^*$, so let's write $L = \theta^* - a$ and $U = \theta^* + b$, and look for an appropriate $a$ and $b$ instead. So we now seek
-$$ \mathbb P(\theta^* - a \leq \theta \leq \theta^* + b) \approx 1 - \alpha . $$
-Rearranging this, we have
-$$ \mathbb P(-b \leq \theta^* - \theta \leq a) \approx 1 - \alpha , $$
-where we have subtracted $\theta^*$ from everything and multiplied though by $-1$; remember that we have to reverse the directions of the inequalities when multiplying by a minus number.
-
-The main principle of bootstrap estimation is that the difference $\theta^* - \theta$ between the plug-in estimator and the true value (which is unknown) can be approximated by the difference $T^* - \theta^*$ between the bootstrap statistics and plug-estimator (which is known). Making this substitution, we now get
-$$ \mathbb P(-b \leq T^* - \theta^* \leq a) \approx 1 - \alpha , $$
-or, after rearranging again, 
-$$ \mathbb P(\theta^* - b \leq T^* \leq \theta^* + a) \approx 1 - \alpha . $$
-
-Comparing this with $(*)$ above, we see we need
-$$ T^*_\mathrm{L} = \theta^* - b \qquad T^*_\mathrm{U} = \theta^* + a , $$
-or
-$$ a = -\theta^* + T^*_\mathrm{U} \qquad b = \theta^* - T^*_\mathrm{L}. $$
-Finally, recalling $L = \theta^* - a$ and $U = \theta^* + n$, we get that the confidence interval is $[L,U]$, where
-\begin{align*}
-L &= \theta^* - \big(-\theta^* + T^*_\mathrm{U} \big) = 2\theta^* - T^*_\mathrm{U} \\
-U &= \theta^* + \big(\theta^* - T^*_\mathrm{L} \big) = 2\theta^* - T^*_\mathrm{L}
-\end{align*}
-
-
-
-::: {#exm-sleepagain}
-We return to the sleep data example of last time. We seek a 95% confidence interval.
+<section id="bootstrap-summary" class="level2" data-number="27.1">
+<h2 data-number="27.1" class="anchored" data-anchor-id="bootstrap-summary"><span class="header-section-number">27.1</span> Bootstrap summary</h2>
+<p>A reminder where we have got to with the bootstrap.</p>
+<p>The idea of bootstrapping is that the variability of plug-in estimator <span class="math inline">\(\theta^*\)</span> around the true value <span class="math inline">\(\theta\)</span> can be approximated by the variability of the bootstrap statistics <span class="math inline">\(T^*_k\)</span> around the plug-estimator <span class="math inline">\(\theta^*\)</span>.</p>
+<p>We saw that we can estimate the <strong>bias</strong> by <span class="math display">\[ \widehat{\operatorname{bias}}(\theta^*) = \overline{T^*} - \theta^* = \frac{1}{B} \sum_{k=1}^B T^*_k - \theta^* .\]</span> If the bias appears to be significant, it can be appropriate to “de-bias” the plug-in estimator by subtracting the bias, to get <span class="math display">\[ \theta^* - \widehat{\operatorname{bias}}(\theta^*) = \theta^* - \big(\overline{T^*} - \theta^*\big) = 2\theta^* -\overline{T^*} . \]</span></p>
+<p>We saw that we can estimate the <strong>mean-square error</strong> of <span class="math inline">\(\theta^*\)</span> from <span class="math inline">\(\theta\)</span> by the mean-square difference of <span class="math inline">\(T^*\)</span> from the <span class="math inline">\(T^*_k\)</span>s: <span class="math display">\[ \overline{(T^* - \theta^*)^2} = \frac{1}{B} \sum_{k=1}^B \big(T^*_k - \theta^*\big)^2 . \]</span></p>
+</section>
+<section id="bootstrap-confidence-intervals" class="level2" data-number="27.2">
+<h2 data-number="27.2" class="anchored" data-anchor-id="bootstrap-confidence-intervals"><span class="header-section-number">27.2</span> Bootstrap confidence intervals</h2>
+<p>The one thing left is to look at confidence intervals. We seek a lower limit <span class="math inline">\(L\)</span> and an upper limit <span class="math inline">\(U\)</span> such that <span class="math display">\[ \mathbb P(L \leq \theta \leq U) \approx 1 - \alpha . \]</span></p>
+<p>We know that we can get a <span class="math inline">\((1-\alpha)\)</span>-prediction interval for the bootstrap statistics <span class="math inline">\(T^*\)</span> by taking <span class="math inline">\(T^*_\mathrm{L}\)</span>, the lower <span class="math inline">\(\alpha/2\)</span>-quantile, and <span class="math inline">\(T^*_\mathrm{U}\)</span>, the upper <span class="math inline">\(\alpha/2\)</span>-quantile, so <span class="math display">\[ \mathbb P(T^*_\mathrm{L} \leq T^* \leq T^*_\mathrm{U}) \approx 1- \alpha . \qquad\qquad (*)\]</span></p>
+<p>How can we use this to find <span class="math inline">\(L\)</span> and <span class="math inline">\(U\)</span>. Well, it seems likely that <span class="math inline">\(L\)</span> will be below the plug-in estimator <span class="math inline">\(\theta^*\)</span> and <span class="math inline">\(U\)</span> will be above <span class="math inline">\(\theta^*\)</span>, so let’s write <span class="math inline">\(L = \theta^* - a\)</span> and <span class="math inline">\(U = \theta^* + b\)</span>, and look for an appropriate <span class="math inline">\(a\)</span> and <span class="math inline">\(b\)</span> instead. So we now seek <span class="math display">\[ \mathbb P(\theta^* - a \leq \theta \leq \theta^* + b) \approx 1 - \alpha . \]</span> Rearranging this, we have <span class="math display">\[ \mathbb P(-b \leq \theta^* - \theta \leq a) \approx 1 - \alpha , \]</span> where we have subtracted <span class="math inline">\(\theta^*\)</span> from everything and multiplied though by <span class="math inline">\(-1\)</span>; remember that we have to reverse the directions of the inequalities when multiplying by a minus number.</p>
+<p>The main principle of bootstrap estimation is that the difference <span class="math inline">\(\theta^* - \theta\)</span> between the plug-in estimator and the true value (which is unknown) can be approximated by the difference <span class="math inline">\(T^* - \theta^*\)</span> between the bootstrap statistics and plug-estimator (which is known). Making this substitution, we now get <span class="math display">\[ \mathbb P(-b \leq T^* - \theta^* \leq a) \approx 1 - \alpha , \]</span> or, after rearranging again, <span class="math display">\[ \mathbb P(\theta^* - b \leq T^* \leq \theta^* + a) \approx 1 - \alpha . \]</span></p>
+<p>Comparing this with <span class="math inline">\((*)\)</span> above, we see we need <span class="math display">\[ T^*_\mathrm{L} = \theta^* - b \qquad T^*_\mathrm{U} = \theta^* + a , \]</span> or <span class="math display">\[ a = -\theta^* + T^*_\mathrm{U} \qquad b = \theta^* - T^*_\mathrm{L}. \]</span> Finally, recalling <span class="math inline">\(L = \theta^* - a\)</span> and <span class="math inline">\(U = \theta^* + n\)</span>, we get that the confidence interval is <span class="math inline">\([L,U]\)</span>, where <span class="math display">\[\begin{align*}
+L &amp;= \theta^* - \big(-\theta^* + T^*_\mathrm{U} \big) = 2\theta^* - T^*_\mathrm{U} \\
+U &amp;= \theta^* + \big(\theta^* - T^*_\mathrm{L} \big) = 2\theta^* - T^*_\mathrm{L}
+\end{align*}\]</span></p>
+<div id="exm-sleepagain" class="theorem example">
+<p><span class="theorem-title"><strong>Example 27.1</strong></span> We return to the sleep data example of last time. We seek a 95% confidence interval.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>sleep <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">"https://bookdown.org/jgscott/DSGI/data/NHANES_sleep.csv"</span>)<span class="sc">$</span>SleepHrsNight</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>m <span class="ot">&lt;-</span> <span class="fu">length</span>(sleep)</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>estimate <span class="ot">&lt;-</span> <span class="fu">mean</span>(sleep)</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>boots <span class="ot">&lt;-</span> <span class="fl">1e5</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>bootests <span class="ot">&lt;-</span> <span class="fu">rep</span>(<span class="dv">0</span>, boots)</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (k <span class="cf">in</span> <span class="dv">1</span><span class="sc">:</span>boots) {</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>  resample <span class="ot">&lt;-</span> <span class="fu">sample</span>(sleep, m, <span class="at">replace =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>  bootests[k] <span class="ot">&lt;-</span> <span class="fu">mean</span>(resample)</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>Tlower <span class="ot">&lt;-</span> <span class="fu">quantile</span>(bootests, <span class="fl">0.025</span>)</span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>Tupper <span class="ot">&lt;-</span> <span class="fu">quantile</span>(bootests, <span class="fl">0.975</span>)</span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a><span class="dv">2</span> <span class="sc">*</span> estimate <span class="sc">-</span> <span class="fu">c</span>(Tupper, Tlower)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>   97.5%     2.5% 
+6.821195 6.936715 </code></pre>
+</div>
+</div>
+</div>
+<p>Researchers have looked into lots of other ways to build bootstrap confidence intervals, but we won’t go into those here.</p>
 
 
-::: {.cell}
-
-```{.r .cell-code  code-summary="Code for drawing this graph"}
-sleep <- read.csv("https://bookdown.org/jgscott/DSGI/data/NHANES_sleep.csv")$SleepHrsNight
-m <- length(sleep)
-
-estimate <- mean(sleep)
-
-boots <- 1e5
-bootests <- rep(0, boots)
-for (k in 1:boots) {
-  resample <- sample(sleep, m, replace = TRUE)
-  bootests[k] <- mean(resample)
-}
-
-Tlower <- quantile(bootests, 0.025)
-Tupper <- quantile(bootests, 0.975)
-
-2 * estimate - c(Tupper, Tlower)
-```
-
-::: {.cell-output .cell-output-stdout}
-
-```
-   97.5%     2.5% 
-6.821195 6.936715 
-```
-
-
-:::
-:::
-
-:::
-
-Researchers have looked into lots of other ways to build bootstrap confidence intervals, but we won't go into those here.
-
--->
-
-
+</section>
 
 </main> <!-- /main -->
 <script id="quarto-html-after-body" type="application/javascript">

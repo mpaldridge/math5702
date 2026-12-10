@@ -1,6 +1,5 @@
 # Bootstrap II
 
-<!--
 
 ## Bootstrap with a prediction interval
 
@@ -158,6 +157,5 @@ Reassuringly, these come out as extremely close to each other.
 
 Next time, we will look at the more complicated question of estimating a confidence interval for the plug-in estimator.
 
--->
 
 
